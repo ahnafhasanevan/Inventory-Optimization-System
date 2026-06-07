@@ -1,0 +1,43 @@
+# Core
+pandas
+numpy
+scikit-learn
+prophet
+statsmodels
+xgboost
+
+# Optimization
+pulp
+scipy
+
+# Backend/API
+fastapi
+uvicorn
+pydantic
+sqlalchemy
+psycopg2-binary
+
+# Frontend
+streamlit
+plotly
+
+# Experiment Tracking
+mlflow
+
+# Data Processing
+python-dotenv
+requests
+
+# Testing
+pytest
+
+# Data Versioning
+dvc
+
+# Imbalanced Data
+imbalanced-learn
+
+# Utilities
+joblib
+matplotlib
+seaborn

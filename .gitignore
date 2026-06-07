@@ -1,0 +1,51 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+*.egg
+
+# Virtual Environment
+venv/
+env/
+.venv/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Jupyter Notebook
+.ipynb_checkpoints/
+
+# MLflow
+mlruns/
+
+# Models (tracked by DVC)
+models/saved/*.pkl
+models/saved/*.joblib
+models/saved/*.json
+
+# Data (tracked by DVC, not Git)
+data/processed/*.csv
+data/processed/*.parquet
+data/processed/features/*.csv
+data/processed/features/*.parquet
+
+# Logs
+logs/*.log
+
+# Environment
+.env
+
+# OS
+.DS_Store
+Thumbs.db
+
+# DVC
+.dvc/cache/
+.dvc/tmp/
+/dataset
