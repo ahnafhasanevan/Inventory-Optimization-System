@@ -1,0 +1,499 @@
+================================================================================
+AI-POWERED INVENTORY OPTIMIZATION AND DEMAND FORECASTING SYSTEM
+Complete Project Directions and Run Instructions
+================================================================================
+
+PROJECT: MLSD Course Project
+DATASET: Instacart Market Basket Analysis (Kaggle)
+
+================================================================================
+PREREQUISITES & INSTALLATION
+================================================================================
+
+1. PYTHON SETUP
+   - Install Python 3.9 or higher
+   - Create a virtual environment:
+     python -m venv venv
+     venv\Scripts\activate        (Windows)
+     source venv/bin/activate     (Linux/Mac)
+
+2. INSTALL DEPENDENCIES
+   pip install -r requirements.txt
+
+3. DATABASE SETUP (PostgreSQL)
+   - Install PostgreSQL from: https://www.postgresql.org/download/
+   - Create database:
+     createdb inventory_optimization
+   - Apply schema:
+     psql -d inventory_optimization -f sql/schema.sql
+   - Update .env file with your credentials:
+     copy .env.example .env
+     (Edit .env with your PostgreSQL password)
+
+4. DVC (Data Version Control)
+   - Already initialized in this project
+   - Dataset is tracked via DVC (dataset.dvc)
+   - Processed data tracked via DVC (data/processed.dvc)
+
+================================================================================
+PROJECT STRUCTURE
+================================================================================
+
+dataset/                    <- Raw Instacart CSV files (tracked by DVC)
+  ├── aisles.csv           <- 134 aisles
+  ├── departments.csv      <- 21 departments
+  ├── products.csv         <- 49,688 products
+  ├── orders.csv           <- ~3.4M orders
+  ├── order_products__prior.csv   <- Prior order products
+  └── order_products__train.csv   <- Training order products
+
+data/processed/            <- Processed data (tracked by DVC)
+  ├── daily_demand.csv     <- Daily demand per product
+  ├── department_daily_demand.csv
+  ├── product_summary.csv  <- Product statistics
+  ├── top_products_daily_demand.csv
+  ├── top_products_summary.csv
+  ├── baseline_results.csv <- Baseline model metrics
+  ├── baseline_forecasts.csv
+  ├── inventory_optimization.csv
+  ├── recommendations.csv
+  └── features/            <- Feature engineered data
+
+src/                       <- Source code
+  ├── data_preprocessing/  <- Data loading and transformation
+  │   ├── preprocess.py    <- Main preprocessing pipeline
+  │   └── db_loader.py     <- PostgreSQL data loader
+  ├── feature_engineering/ <- Feature creation
+  │   └── features.py      <- Feature engineering pipeline
+  ├── models/              <- Forecasting models
+  │   ├── baseline.py      <- Simple moving average baseline
+  │   └── forecasters.py   <- ARIMA, Prophet, XGBoost, ExpSmoothing
+  ├── optimization/        <- Inventory optimization
+  │   ├── optimizer.py     <- EOQ, safety stock, reorder point
+  │   └── simulator.py     <- What-if scenario simulator
+  ├── api/                 <- FastAPI backend
+  │   └── main.py          <- REST API endpoints
+  ├── dashboard/           <- Streamlit frontend
+  │   └── app.py           <- Interactive dashboard
+  ├── monitoring/          <- Performance monitoring
+  │   └── monitor.py       <- Accuracy tracking
+  └── utils/               <- Utilities
+      └── pipeline.py      <- ETL pipeline orchestrator
+
+notebooks/                 <- Jupyter notebooks
+  └── 01_eda_analysis.ipynb  <- Exploratory data analysis
+
+sql/                       <- Database scripts
+  └── schema.sql           <- PostgreSQL schema
+
+tests/                     <- Test suite
+  └── test_all.py          <- Pytest tests (23 tests)
+
+config/                    <- Configuration
+  └── config.py            <- Central config class
+
+================================================================================
+STEP-BY-STEP EXECUTION GUIDE
+================================================================================
+
+IMPORTANT: Run these commands in ORDER from the project root directory.
+
+STEP 1: DATA PREPROCESSING
+---------------------------
+Transform raw Instacart data into time-series demand format.
+
+Command:
+  python src/data_preprocessing/preprocess.py --sample 0.1 --top-products 200
+
+Options:
+  --sample 0.1       : Use 10% of users (faster, for development)
+  --sample None      : Use all users (slower, for production)
+  --top-products 200 : Select top 200 products by demand
+
+Output: data/processed/*.csv files
+
+Expected time: 2-5 minutes
+
+GIT/DVC AFTER STEP 1:
+  dvc add data/processed/
+  git add data/processed.dvc data/.gitignore src/data_preprocessing/preprocess.py
+  git commit -m "Phase 1: Data preprocessing complete"
+
+
+STEP 2: EDA (Optional - for exploration)
+-----------------------------------------
+Open the Jupyter notebook for visual analysis.
+
+Command:
+  jupyter notebook notebooks/01_eda_analysis.ipynb
+
+Or skip if you just want to proceed.
+
+
+STEP 3: DATABASE LOADING (Optional - requires PostgreSQL)
+----------------------------------------------------------
+Load data into PostgreSQL.
+
+Commands:
+  # Create database first
+  createdb inventory_optimization
+  
+  # Apply schema
+  psql -d inventory_optimization -f sql/schema.sql
+  
+  # Load data
+  python src/data_preprocessing/db_loader.py --all
+
+Skip if you don't have PostgreSQL or don't need it.
+
+
+STEP 4: BASELINE FORECASTING
+-----------------------------
+Generate baseline forecasts using simple moving average.
+
+Command:
+  python src/models/baseline.py --n-products 50
+
+Output:
+  - data/processed/baseline_results.csv (metrics)
+  - data/processed/baseline_forecasts.csv (predictions)
+
+Expected time: 1-2 minutes
+
+GIT/DVC AFTER STEP 4:
+  dvc add data/processed/
+  git add data/processed.dvc src/models/baseline.py
+  git commit -m "Phase 1: Baseline forecasting complete"
+
+
+STEP 5: FEATURE ENGINEERING
+----------------------------
+Create features for advanced models.
+
+Command:
+  python src/feature_engineering/features.py
+
+Output: data/processed/features/full_features.csv
+
+Expected time: 1-2 minutes
+
+GIT/DVC AFTER STEP 5:
+  dvc add data/processed/
+  git add data/processed.dvc src/feature_engineering/features.py
+  git commit -m "Phase 2: Feature engineering complete"
+
+
+STEP 6: ADVANCED MODEL COMPARISON (Optional - takes time)
+----------------------------------------------------------
+Compare ARIMA, Prophet, XGBoost, ExpSmoothing.
+
+Command:
+  python src/models/forecasters.py --n-products 20
+
+Options:
+  --n-products 20   : Number of products to test (lower = faster)
+  --no-mlflow       : Disable MLflow tracking
+
+Expected time: 10-30 minutes (depends on n_products)
+
+To start MLflow tracking server:
+  mlflow ui
+  (Open http://localhost:5000)
+
+GIT/DVC AFTER STEP 6:
+  dvc add data/processed/
+  git add data/processed.dvc src/models/forecasters.py
+  git commit -m "Phase 2: Model comparison complete"
+
+
+STEP 7: INVENTORY OPTIMIZATION
+-------------------------------
+Calculate EOQ, safety stock, reorder points.
+
+Command:
+  python src/optimization/optimizer.py
+
+Options:
+  --budget 100000    : Set budget constraint
+  --capacity 50000   : Set warehouse capacity
+  --service-level 0.95 : Target service level
+
+Output:
+  - data/processed/inventory_optimization.csv
+  - data/processed/recommendations.csv
+  - data/processed/multi_sku_optimization.csv
+
+Expected time: <1 minute
+
+GIT/DVC AFTER STEP 7:
+  dvc add data/processed/
+  git add data/processed.dvc src/optimization/optimizer.py
+  git commit -m "Phase 3: Inventory optimization complete"
+
+
+STEP 8: SCENARIO SIMULATION
+----------------------------
+Run what-if analysis scenarios.
+
+Commands:
+  # Run all scenarios
+  python src/optimization/simulator.py --all
+  
+  # Or run specific scenarios
+  python src/optimization/simulator.py --demand-change 0.2
+  python src/optimization/simulator.py --lead-time 5
+  python src/optimization/simulator.py --service-level 0.98
+
+Output: data/processed/scenario_simulations.csv
+
+Expected time: <1 minute
+
+
+STEP 9: RUN TESTS
+------------------
+Verify everything works.
+
+Command:
+  python -m pytest tests/test_all.py -v
+
+Expected: 23 tests passing
+
+
+STEP 10: START FASTAPI SERVER
+------------------------------
+Run the REST API.
+
+Command:
+  python src/api/main.py
+
+Or:
+  uvicorn src.api.main:app --reload --host 0.0.0.0 --port 8000
+
+Access:
+  - API: http://localhost:8000
+  - Swagger UI: http://localhost:8000/docs
+  - ReDoc: http://localhost:8000/redoc
+
+Available endpoints:
+  GET  /              - API info
+  GET  /products      - List products
+  POST /predict       - Forecast demand
+  GET  /recommendations - Get reorder suggestions
+  POST /simulate      - Run what-if scenarios
+  GET  /metrics       - Model performance
+  GET  /inventory     - Inventory status
+  GET  /health        - Health check
+
+
+STEP 11: START STREAMLIT DASHBOARD
+-----------------------------------
+Run the interactive dashboard.
+
+Command:
+  streamlit run src/dashboard/app.py
+
+Access: http://localhost:8501
+
+Dashboard tabs:
+  1. Overview - Inventory levels and alerts
+  2. Forecasts - Demand predictions
+  3. Recommendations - Reorder suggestions
+  4. Performance - Model accuracy
+  5. Simulator - What-if analysis
+  6. Cost Analysis - Projected savings
+
+
+STEP 12: MONITORING
+--------------------
+Track system performance.
+
+Command:
+  python src/monitoring/monitor.py --report
+
+Output: data/processed/monitoring/monitoring_report.json
+
+
+STEP 13: FULL ETL PIPELINE (One-command run)
+---------------------------------------------
+Run the entire pipeline from scratch.
+
+Command:
+  python src/utils/pipeline.py --full --sample 0.1 --top-products 200
+
+Or incremental update:
+  python src/utils/pipeline.py --incremental
+
+Quality check:
+  python src/utils/pipeline.py --quality-check
+
+
+================================================================================
+GIT AND DVC WORKFLOW
+================================================================================
+
+WHEN TO USE GIT:
+----------------
+Git tracks CODE files (.py, .sql, .txt, .ipynb, config files).
+
+Use git for:
+  - Python source code (src/*.py)
+  - SQL scripts (sql/*.sql)
+  - Configuration files (config/*.py, .env.example, requirements.txt)
+  - Notebooks (notebooks/*.ipynb)
+  - Test files (tests/*.py)
+
+Git commands:
+  git add <file>
+  git commit -m "description"
+  git push origin main
+
+WHEN TO USE DVC:
+----------------
+DVC tracks DATA files (CSV, models, large files).
+
+Use DVC for:
+  - Raw dataset (dataset/*.csv) - already tracked
+  - Processed data (data/processed/*.csv)
+  - Feature data (data/processed/features/*.csv)
+  - Trained models (models/saved/*.pkl, *.joblib)
+  - Large output files
+
+DVC commands:
+  dvc add <folder_or_file>     # Track new/changed data
+  git add <file>.dvc           # Stage the DVC pointer file
+  git commit -m "description"  # Commit the pointer
+  dvc push                     # Push data to remote storage
+
+WHAT IS IN .gitignore:
+----------------------
+The .gitignore file excludes:
+  - __pycache__ and .pyc files
+  - Virtual environments
+  - Processed data CSV files (tracked by DVC instead)
+  - Model files (tracked by DVC instead)
+  - Log files
+  - .env file (NEVER commit passwords)
+
+TYPICAL WORKFLOW:
+-----------------
+1. Make code changes:
+   git add src/some_module.py
+   git commit -m "Added feature X"
+
+2. Generate new data:
+   python src/some_module.py
+   dvc add data/processed/
+   git add data/processed.dvc
+   git commit -m "Generated data for feature X"
+
+3. Train new models:
+   python src/models/train.py
+   dvc add models/saved/
+   git add models/saved.dvc
+   git commit -m "Trained model v2"
+
+
+================================================================================
+DATASET INFORMATION
+================================================================================
+
+Dataset: Instacart Market Basket Analysis
+Source: Kaggle (https://www.kaggle.com/c/instacart-market-basket-analysis)
+
+The dataset is ALREADY in the project folder (dataset/).
+
+Files:
+  - aisles.csv (134 rows) - Aisle names
+  - departments.csv (21 rows) - Department names
+  - products.csv (49,688 rows) - Product catalog
+  - orders.csv (~3.4M rows) - Order metadata
+  - order_products__prior.csv - Products in prior orders
+  - order_products__train.csv - Products in training orders
+
+Key fields:
+  - orders: order_id, user_id, order_dow, order_hour_of_day, days_since_prior_order
+  - order_products: order_id, product_id, add_to_cart_order, reordered
+
+NOTE: The dataset does NOT have actual dates.
+Our preprocessing creates synthetic dates based on order sequences.
+
+
+================================================================================
+TROUBLESHOOTING
+================================================================================
+
+Problem: "ModuleNotFoundError: No module named 'config'"
+Solution: Make sure you run commands from the project root directory.
+
+Problem: "FileNotFoundError: data/processed/..."
+Solution: Run the preprocessing step first (Step 1).
+
+Problem: PostgreSQL connection error
+Solution: 
+  - Check if PostgreSQL is running
+  - Verify credentials in .env file
+  - Create database: createdb inventory_optimization
+
+Problem: "ImportError: No module named 'prophet'"
+Solution: pip install prophet
+
+Problem: Streamlit port already in use
+Solution: streamlit run src/dashboard/app.py --server.port 8502
+
+Problem: FastAPI port already in use
+Solution: uvicorn src.api.main:app --port 8001
+
+
+================================================================================
+FILES TO RUN vs NOT TO RUN
+================================================================================
+
+FILES TO RUN (in order):
+  1. src/data_preprocessing/preprocess.py  <- ALWAYS RUN FIRST
+  2. src/models/baseline.py                <- Generate baseline
+  3. src/feature_engineering/features.py   <- Create features
+  4. src/models/forecasters.py             <- (Optional) Model comparison
+  5. src/optimization/optimizer.py         <- Optimize inventory
+  6. src/optimization/simulator.py         <- (Optional) Scenarios
+  7. src/api/main.py                       <- Start API server
+  8. src/dashboard/app.py                  <- Start dashboard
+
+FILES NOT TO RUN DIRECTLY:
+  - config/config.py              <- Configuration only, imported by others
+  - src/__init__.py               <- Package marker
+  - src/*/main.py (except api)    <- Entry points are the module files
+  - tests/test_all.py             <- Run via pytest, not directly
+
+NOTEBOOK FILES:
+  - notebooks/01_eda_analysis.ipynb  <- Open in Jupyter, not run from CLI
+
+
+================================================================================
+QUICK START (Minimal Working System)
+================================================================================
+
+If you want to get the system running quickly:
+
+1. Install dependencies:
+   pip install -r requirements.txt
+
+2. Run preprocessing (with 10% sample):
+   python src/data_preprocessing/preprocess.py --sample 0.1 --top-products 200
+
+3. Generate baseline forecasts:
+   python src/models/baseline.py --n-products 50
+
+4. Optimize inventory:
+   python src/optimization/optimizer.py
+
+5. Start API:
+   python src/api/main.py
+
+6. Start Dashboard (in separate terminal):
+   streamlit run src/dashboard/app.py
+
+That's it! You now have a working inventory optimization system.
+
+================================================================================
+END OF DIRECTIONS
+================================================================================
