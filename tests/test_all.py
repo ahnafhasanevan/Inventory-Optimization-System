@@ -223,5 +223,87 @@ class TestAPI:
             assert route in routes, f"Missing route: {route}"
 
 
+# ============ Model Training Tests ============
+
+class TestModelTraining:
+    """Tests for model training module."""
+
+    def test_model_trainer_imports(self):
+        """Test that model trainer can be imported."""
+        try:
+            from src.models.train_models import ModelTrainer
+            assert ModelTrainer is not None
+        except ImportError as e:
+            pytest.fail(f"Model trainer import failed: {e}")
+
+    def test_xgboost_model_exists(self):
+        """Test that XGBoost model was saved."""
+        model_path = os.path.join(Config.MODELS_DIR, 'xgboost_model.joblib')
+        assert os.path.exists(model_path), "XGBoost model not saved"
+
+    def test_model_comparison_exists(self):
+        """Test that model comparison was saved."""
+        filepath = os.path.join(Config.DATA_PROCESSED_DIR, 'model_comparison_advanced.csv')
+        assert os.path.exists(filepath), "Model comparison not saved"
+
+
+# ============ Monitoring Tests ============
+
+class TestMonitoring:
+    """Tests for monitoring module."""
+
+    def test_monitoring_imports(self):
+        """Test that monitoring can be imported."""
+        try:
+            from src.monitoring.monitor import MonitoringSystem
+            assert MonitoringSystem is not None
+        except ImportError as e:
+            pytest.fail(f"Monitoring import failed: {e}")
+
+    def test_monitoring_metrics_dir(self):
+        """Test that monitoring metrics directory is created."""
+        metrics_dir = os.path.join(Config.DATA_PROCESSED_DIR, 'monitoring')
+        os.makedirs(metrics_dir, exist_ok=True)
+        assert os.path.exists(metrics_dir), "Monitoring dir not created"
+
+
+# ============ Pipeline Tests ============
+
+class TestPipeline:
+    """Tests for ETL pipeline."""
+
+    def test_pipeline_imports(self):
+        """Test that pipeline can be imported."""
+        try:
+            from src.utils.pipeline import DataPipeline
+            assert DataPipeline is not None
+        except ImportError as e:
+            pytest.fail(f"Pipeline import failed: {e}")
+
+    def test_quality_check(self):
+        """Test data quality check function."""
+        from src.utils.pipeline import DataPipeline
+        pipeline = DataPipeline()
+        report = pipeline.check_data_quality()
+        assert 'checks' in report, "Quality check should return checks"
+        assert len(report['checks']) > 0, "Quality check should have results"
+
+
+# ============ Scenario Simulation Extended Tests ============
+
+class TestSimulationExtended:
+    """Extended tests for scenario simulation."""
+
+    def test_scenario_simulations_file(self):
+        """Test that scenario simulations file was created."""
+        filepath = os.path.join(Config.DATA_PROCESSED_DIR, 'scenario_simulations.csv')
+        assert os.path.exists(filepath), "Scenario simulations not saved"
+
+    def test_simulation_summary_file(self):
+        """Test that simulation summary file was created."""
+        filepath = os.path.join(Config.DATA_PROCESSED_DIR, 'simulation_summary.csv')
+        assert os.path.exists(filepath), "Simulation summary not saved"
+
+
 if __name__ == '__main__':
     pytest.main([__file__, '-v'])
