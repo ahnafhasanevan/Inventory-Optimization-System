@@ -13,6 +13,7 @@ import logging
 import pandas as pd
 from sqlalchemy import create_engine, text
 from sqlalchemy.exc import SQLAlchemyError
+import numpy as np
 
 sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 from config.config import Config
@@ -74,21 +75,36 @@ class DatabaseLoader:
             logger.error(f"Failed to apply schema: {e}")
             return False
 
+    def _truncate_tables(self, table_names):
+        """Truncate tables with CASCADE to handle foreign key dependencies."""
+        with self.engine.connect() as conn:
+            for table in table_names:
+                try:
+                    conn.execute(text(f"TRUNCATE TABLE {table} CASCADE"))
+                    conn.commit()
+                    logger.info(f"Truncated table '{table}'")
+                except Exception:
+                    pass  # Table may not exist yet
+
     def load_raw_data(self, dataset_dir=None, sample_rows=None):
         """Load raw Instacart CSV files into database tables."""
         dataset_dir = dataset_dir or Config.DATASET_DIR
-        
+
         tables_config = {
             'aisles': {'file': Config.AISLES_FILE, 'dtype': {'aisle_id': int}},
             'departments': {'file': Config.DEPARTMENTS_FILE, 'dtype': {'department_id': int}},
             'products': {'file': Config.PRODUCTS_FILE, 'dtype': {'product_id': int, 'aisle_id': int, 'department_id': int}},
         }
 
+        # Truncate all tables first to avoid foreign key conflicts
+        all_tables = list(tables_config.keys()) + ['orders', 'order_products_prior', 'order_products_train']
+        self._truncate_tables(all_tables)
+
         for table_name, config in tables_config.items():
             file_path = os.path.join(dataset_dir, config['file'])
             if os.path.exists(file_path):
                 df = pd.read_csv(file_path)
-                df.to_sql(table_name, self.engine, if_exists='replace', index=False, dtype=config.get('sql_dtype'))
+                df.to_sql(table_name, self.engine, if_exists='append', index=False, dtype=config.get('sql_dtype'))
                 logger.info(f"Loaded {len(df)} rows into '{table_name}'")
             else:
                 logger.warning(f"File not found: {file_path}")
@@ -98,7 +114,7 @@ class DatabaseLoader:
         if os.path.exists(orders_file):
             nrows = sample_rows or None
             df_orders = pd.read_csv(orders_file, nrows=nrows)
-            df_orders.to_sql('orders', self.engine, if_exists='replace', index=False)
+            df_orders.to_sql('orders', self.engine, if_exists='append', index=False)
             logger.info(f"Loaded {len(df_orders)} rows into 'orders'")
 
         # Load order_products in chunks
@@ -111,13 +127,34 @@ class DatabaseLoader:
                 logger.info(f"Loading {table_name}...")
                 chunks = pd.read_csv(file_path, chunksize=100000)
                 for i, chunk in enumerate(chunks):
-                    chunk.to_sql(table_name, self.engine, if_exists='replace' if i == 0 else 'append', index=False)
+                    chunk.to_sql(table_name, self.engine, if_exists='append', index=False)
                 logger.info(f"Loaded {table_name}")
+
+    def _get_table_columns(self, table_name):
+        """Get column names for a database table."""
+        try:
+            from sqlalchemy import inspect
+            inspector = inspect(self.engine)
+            columns = [col['name'] for col in inspector.get_columns(table_name)]
+            return columns
+        except Exception:
+            return None
+
+    def _filter_df_to_table(self, df, table_name):
+        """Filter DataFrame to only include columns that exist in the table."""
+        table_cols = self._get_table_columns(table_name)
+        if table_cols is None:
+            return df
+        matching_cols = [col for col in df.columns if col in table_cols]
+        if len(matching_cols) < len(df.columns):
+            dropped = set(df.columns) - set(matching_cols)
+            logger.info(f"Dropped columns not in '{table_name}' schema: {dropped}")
+        return df[matching_cols]
 
     def load_processed_data(self, processed_dir=None):
         """Load processed data files into database tables."""
         processed_dir = processed_dir or Config.DATA_PROCESSED_DIR
-        
+
         files_to_tables = {
             'top_products_daily_demand.csv': 'daily_demand',
             'department_daily_demand.csv': 'department_daily_demand',
@@ -132,8 +169,12 @@ class DatabaseLoader:
                 date_cols = [col for col in df.columns if 'date' in col.lower()]
                 for col in date_cols:
                     df[col] = pd.to_datetime(df[col])
-                
-                df.to_sql(table_name, self.engine, if_exists='replace', index=False)
+
+                # Filter to only columns that exist in the schema
+                df = self._filter_df_to_table(df, table_name)
+
+                self._truncate_tables([table_name])
+                df.to_sql(table_name, self.engine, if_exists='append', index=False)
                 logger.info(f"Loaded {len(df)} rows into '{table_name}'")
             else:
                 logger.warning(f"File not found: {file_path}")
@@ -164,7 +205,8 @@ class DatabaseLoader:
             'service_level': Config.DEFAULT_SERVICE_LEVEL,
         })
 
-        inventory.to_sql('inventory_levels', self.engine, if_exists='replace', index=False)
+        self._truncate_tables(['inventory_levels'])
+        inventory.to_sql('inventory_levels', self.engine, if_exists='append', index=False)
         logger.info(f"Initialized inventory for {len(inventory)} products")
 
     def close(self):
