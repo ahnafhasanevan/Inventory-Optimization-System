@@ -87,7 +87,7 @@ def load_data():
 
 def main():
     """Main dashboard function."""
-    st.markdown('<h1 class="main-header">📦 AI-Powered Inventory Optimization System</h1>', unsafe_allow_html=True)
+    st.markdown('<h1 class="main-header"> AI-Powered Inventory Optimization System</h1>', unsafe_allow_html=True)
     st.markdown("### Instacart Market Basket Analysis Dataset")
     
     # Load data
@@ -117,7 +117,7 @@ def main():
 
 def show_overview(data):
     """Overview tab - inventory levels and alerts."""
-    st.markdown('<h2 class="sub-header">📊 Inventory Overview</h2>', unsafe_allow_html=True)
+    st.markdown('<h2 class="sub-header"> Inventory Overview</h2>', unsafe_allow_html=True)
     
     if 'optimization' not in data:
         st.warning("Optimization data not loaded")
@@ -177,7 +177,7 @@ def show_overview(data):
 
 def show_forecasts(data):
     """Forecasts tab - predictions visualization."""
-    st.markdown('<h2 class="sub-header">📈 Demand Forecasts</h2>', unsafe_allow_html=True)
+    st.markdown('<h2 class="sub-header"> Demand Forecasts</h2>', unsafe_allow_html=True)
     
     if 'baseline_forecasts' not in data or 'product_summary' not in data:
         st.warning("Forecast data not loaded")
@@ -252,7 +252,7 @@ def show_forecasts(data):
 
 def show_recommendations(data):
     """Recommendations tab - reorder suggestions."""
-    st.markdown('<h2 class="sub-header">💡 Inventory Recommendations</h2>', unsafe_allow_html=True)
+    st.markdown('<h2 class="sub-header"> Inventory Recommendations</h2>', unsafe_allow_html=True)
     
     if 'recommendations' not in data:
         st.warning("Recommendations data not loaded")
@@ -305,7 +305,7 @@ def show_recommendations(data):
 
 def show_performance(data):
     """Performance tab - accuracy metrics."""
-    st.markdown('<h2 class="sub-header">📊 Model Performance</h2>', unsafe_allow_html=True)
+    st.markdown('<h2 class="sub-header"> Model Performance</h2>', unsafe_allow_html=True)
     
     if 'baseline_results' not in data:
         st.warning("Baseline results not loaded")
@@ -413,7 +413,7 @@ def show_simulator(data):
 
 def show_cost_analysis(data):
     """Cost Analysis tab - projected savings."""
-    st.markdown('<h2 class="sub-header">💰 Cost Analysis</h2>', unsafe_allow_html=True)
+    st.markdown('<h2 class="sub-header"> Cost Analysis</h2>', unsafe_allow_html=True)
     
     if 'optimization' not in data:
         st.warning("Optimization data not loaded")
