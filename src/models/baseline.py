@@ -1,8 +1,3 @@
-"""
-Baseline Forecasting Module.
-Simple moving average baseline + forecast accuracy metrics.
-"""
-
 import os
 import sys
 import logging

@@ -1,13 +1,3 @@
-"""
-Model Training Script with SMOTE for Class Imbalance.
-
-Trains:
-1. XGBoost Regressor (with SMOTE for classification tasks)
-2. Prophet (Meta's time-series model)
-3. Compares against baseline (SMA)
-
-Outputs improved forecasts and model metrics.
-"""
 
 import os
 import sys
