@@ -1,15 +1,3 @@
-"""
-Streamlit Dashboard for Inventory Optimization System.
-
-Tabs:
-1. Overview - inventory levels, alerts
-2. Forecasts - predictions visualization
-3. Recommendations - reorder suggestions
-4. Performance - accuracy metrics
-5. Simulator - what-if analysis
-6. Cost Analysis - projected savings
-"""
-
 import os
 import sys
 import pandas as pd
@@ -350,7 +338,7 @@ def show_performance(data):
 
 def show_simulator(data):
     """Simulator tab - what-if analysis."""
-    st.markdown('<h2 class="sub-header">🔮 Scenario Simulator</h2>', unsafe_allow_html=True)
+    st.markdown('<h2 class="sub-header"> Scenario Simulator</h2>', unsafe_allow_html=True)
     
     # Scenario type selector
     scenario_type = st.selectbox(
