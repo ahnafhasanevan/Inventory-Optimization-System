@@ -1,13 +1,4 @@
-"""
-Feature Engineering Pipeline for Demand Forecasting.
 
-Creates time-series features from daily demand data:
-- Lag features (1, 7, 30 days)
-- Rolling statistics (mean, std, min, max)
-- Seasonality indicators (day, month, quarter, week)
-- Holiday/promotion flags
-- Product-level features
-"""
 
 import os
 import sys

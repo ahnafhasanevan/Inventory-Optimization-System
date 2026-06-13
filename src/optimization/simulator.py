@@ -1,12 +1,3 @@
-"""
-Scenario Simulation Engine.
-
-Implements what-if analysis for inventory scenarios:
-- What if demand changes?
-- What if lead time changes?
-- What if budget constraints change?
-- What if service level targets change?
-"""
 
 import os
 import sys

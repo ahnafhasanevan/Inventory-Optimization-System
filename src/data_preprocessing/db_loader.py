@@ -1,11 +1,3 @@
-"""
-Database loader module - loads processed Instacart data into PostgreSQL.
-
-Prerequisites:
-1. PostgreSQL must be installed and running
-2. Database 'inventory_optimization' must be created
-3. Schema must be applied (sql/schema.sql)
-"""
 
 import os
 import sys

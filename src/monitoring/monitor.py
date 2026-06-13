@@ -1,12 +1,4 @@
-"""
-Monitoring System for Inventory Optimization.
 
-Tracks:
-- Forecast accuracy daily
-- Prediction errors
-- Model degradation alerts
-- Performance metrics over time
-"""
 
 import os
 import sys

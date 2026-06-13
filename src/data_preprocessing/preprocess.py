@@ -1,16 +1,3 @@
-"""
-Data Preprocessing Module for Instacart Dataset.
-
-Transforms the Instacart Market Basket Analysis dataset into a
-time-series demand format suitable for forecasting and inventory optimization.
-
-Key transformations:
-1. Assigns synthetic dates to orders based on user sequence + days_since_prior_order
-2. Aggregates product demand by date, department, and aisle
-3. Creates daily/weekly demand time-series per product
-4. Handles missing data and data quality issues
-5. Applies SMOTE for class imbalance where needed (reorder prediction)
-"""
 
 import os
 import sys

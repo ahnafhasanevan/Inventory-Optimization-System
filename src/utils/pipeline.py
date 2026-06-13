@@ -1,12 +1,3 @@
-"""
-Data Pipeline / ETL Module.
-
-Implements:
-- ETL process for Instacart data
-- Scheduled forecast generation
-- Automated model retraining trigger
-- Error handling and logging
-"""
 
 import os
 import sys

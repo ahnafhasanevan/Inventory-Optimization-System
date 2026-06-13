@@ -1,13 +1,4 @@
-"""
-Inventory Optimization Engine.
 
-Implements:
-- Safety Stock Calculation
-- Reorder Point (ROP) Optimization
-- Economic Order Quantity (EOQ)
-- Lead Time Variability Handling
-- Multi-SKU Optimization using PuLP (Linear Programming)
-"""
 
 import os
 import sys
