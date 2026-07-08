@@ -48,4 +48,9 @@ Thumbs.db
 # DVC
 .dvc/cache/
 .dvc/tmp/
+
+# DVC-managed dataset (raw files stay local and are not committed to Git)
 /dataset
+
+# Local project documentation
+project_guide.pdf
